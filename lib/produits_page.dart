@@ -12,6 +12,16 @@ class ProduitsPage extends StatefulWidget {
 
 class _ProduitsPageState extends State<ProduitsPage> {
   late Future<List<dynamic>> futursProduits;
+  String categorie = 'Tous';
+
+  static const categories = [
+    'Tous',
+    'smartphones',
+    'laptops',
+    'beauty',
+    'fragrances',
+    'groceries',
+  ];
 
   @override
   void initState() {
@@ -22,14 +32,81 @@ class _ProduitsPageState extends State<ProduitsPage> {
   Future<void> recharger() async {
     setState(() {
       futursProduits = chargerProduits();
+      categorie = 'Tous';
     });
     await futursProduits;
+  }
+
+  Future<void> rechercher() async {
+    final controller = TextEditingController();
+    final texte = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Rechercher un produit'),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          decoration: const InputDecoration(
+            hintText: 'Exemple : phone',
+          ),
+          onSubmitted: (value) => Navigator.pop(context, value),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Annuler'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, controller.text),
+            child: const Text('Rechercher'),
+          ),
+        ],
+      ),
+    );
+
+    controller.dispose();
+    if (!mounted || texte == null || texte.trim().isEmpty) return;
+
+    setState(() {
+      categorie = 'Recherche';
+      futursProduits = rechercherProduits(texte.trim());
+    });
+  }
+
+  void choisirCategorie(String value) {
+    setState(() {
+      categorie = value;
+      futursProduits =
+          value == 'Tous' ? chargerProduits() : chargerProduitsCategorie(value);
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Produits')),
+      appBar: AppBar(
+        title: Text(categorie == 'Tous' ? 'Produits' : 'Produits - $categorie'),
+        actions: [
+          IconButton(
+            tooltip: 'Rechercher',
+            icon: const Icon(Icons.search),
+            onPressed: rechercher,
+          ),
+          PopupMenuButton<String>(
+            tooltip: 'Catégorie',
+            icon: const Icon(Icons.filter_list),
+            onSelected: choisirCategorie,
+            itemBuilder: (context) => categories
+                .map(
+                  (nom) => PopupMenuItem(
+                    value: nom,
+                    child: Text(nom),
+                  ),
+                )
+                .toList(),
+          ),
+        ],
+      ),
       body: RefreshIndicator(
         onRefresh: recharger,
         child: FutureBuilder<List<dynamic>>(
@@ -69,6 +146,7 @@ class _ProduitsPageState extends State<ProduitsPage> {
                 final produit = produits[index] as Map<String, dynamic>;
                 final num prix = produit['price'] as num;
                 final num stock = produit['stock'] as num;
+                final num rating = (produit['rating'] as num?) ?? 0;
 
                 return ListTile(
                   leading: Image.network(
@@ -80,7 +158,16 @@ class _ProduitsPageState extends State<ProduitsPage> {
                   ),
                   title: Text(produit['title'] as String),
                   subtitle: Text('${prix.toStringAsFixed(2)} USD'),
-                  trailing: const Icon(Icons.chevron_right),
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.star, color: Colors.amber, size: 18),
+                      const SizedBox(width: 4),
+                      Text(rating.toStringAsFixed(1)),
+                      const SizedBox(width: 8),
+                      const Icon(Icons.chevron_right),
+                    ],
+                  ),
                   onTap: () {
                     Navigator.push(
                       context,
@@ -90,6 +177,7 @@ class _ProduitsPageState extends State<ProduitsPage> {
                           prix: prix,
                           image: produit['thumbnail'] as String,
                           stock: stock.toInt(),
+                          rating: rating,
                         ),
                       ),
                     );
