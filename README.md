@@ -15,6 +15,9 @@ Application Flutter complète pour l'examen de développement mobile.
 - Page À propos
 - Téléchargement des produits depuis DummyJSON
 - Liste avec actualisation par glissement
+- Recherche de produits
+- Filtrage par catégorie
+- Affichage des notes avec une étoile
 - Page détail avec gestion de la quantité et du total
 
 ## Lancement

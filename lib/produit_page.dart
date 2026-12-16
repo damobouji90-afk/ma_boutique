@@ -5,6 +5,7 @@ class ProduitPage extends StatefulWidget {
   final num prix;
   final String image;
   final int stock;
+  final num rating;
 
   const ProduitPage({
     super.key,
@@ -12,6 +13,7 @@ class ProduitPage extends StatefulWidget {
     required this.prix,
     required this.image,
     required this.stock,
+    this.rating = 0,
   });
 
   @override
@@ -55,8 +57,7 @@ class _ProduitPageState extends State<ProduitPage> {
                     widget.image,
                     height: 210,
                     fit: BoxFit.contain,
-                    webHtmlElementStrategy:
-                        WebHtmlElementStrategy.fallback,
+                    webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
                   ),
                 ),
                 const SizedBox(height: 20),
@@ -78,6 +79,15 @@ class _ProduitPageState extends State<ProduitPage> {
                   'Stock : ${widget.stock}',
                   textAlign: TextAlign.center,
                 ),
+                const SizedBox(height: 8),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Icon(Icons.star, color: Colors.amber),
+                    const SizedBox(width: 4),
+                    Text(widget.rating.toStringAsFixed(1)),
+                  ],
+                ),
                 const SizedBox(height: 24),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -97,8 +107,7 @@ class _ProduitPageState extends State<ProduitPage> {
                       ),
                     ),
                     IconButton.filled(
-                      onPressed:
-                          quantite < widget.stock ? augmenter : null,
+                      onPressed: quantite < widget.stock ? augmenter : null,
                       icon: const Icon(Icons.add),
                     ),
                   ],
